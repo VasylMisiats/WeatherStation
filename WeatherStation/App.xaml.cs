@@ -4,7 +4,7 @@ namespace WeatherStation
 {
     public partial class App : Application
     {
-        // Static HttpClient shared across the application (same as AlbumList lab)
+        // Static HttpClient shared across the application 
         public static HttpClient Http = new();
 
         // Shared ViewModel so all tabs access the same locations, cache, and settings
