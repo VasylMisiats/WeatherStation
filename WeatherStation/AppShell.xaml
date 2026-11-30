@@ -4,11 +4,11 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:local="clr-namespace:WeatherStation"
-    Title="WeatherStation">
+    Title="Weather Station">
 
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+    <TabBar>
+        <ShellContent Title="Weather" Route="MainPage" Content="{local:MainPage}" />
+        <ShellContent Title="Settings" Route="SettingsPage" Content="{local:SettingsPage}" />
+    </TabBar>
 
 </Shell>

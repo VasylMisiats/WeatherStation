@@ -1,36 +1,80 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="WeatherStation.MainPage">
+             x:Class="WeatherStation.MainPage"
+             x:DataType="local:WeatherViewModel"
+             Title="Weather Station">
 
     <ScrollView>
-        <VerticalStackLayout
-            Padding="30,0"
-            Spacing="25">
-            <Image
-                Source="dotnet_bot.png"
-                HeightRequest="185"
-                Aspect="AspectFit"
-                SemanticProperties.Description="dot net bot in a submarine number ten" />
+        <VerticalStackLayout Padding="20" Spacing="15">
 
-            <Label
-                Text="Hello, World!"
-                Style="{StaticResource Headline}"
-                SemanticProperties.HeadingLevel="Level1" />
+            <!-- Выбор города -->
+            <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                <Label Text="Select City:" VerticalOptions="Center" FontAttributes="Bold"/>
+                <Picker x:Name="CityPicker"
+                        ItemsSource="{Binding Locations}"
+                        ItemDisplayBinding="{Binding DisplayName}"
+                        SelectedItem="{Binding SelectedLocation}"
+                        WidthRequest="200"/>
+                <Button Text="Fav" Clicked="FavButton_Clicked"/>
+            </HorizontalStackLayout>
 
-            <Label
-                Text="Welcome to &#10;.NET Multi-platform App UI"
-                Style="{StaticResource SubHeadline}"
-                SemanticProperties.HeadingLevel="Level2"
-                SemanticProperties.Description="Welcome to dot net Multi platform App U I" />
+            <!-- Кнопка выбора кастомной картинки города (FilePicker) -->
+            <Button Text="Choose Custom City Image" Clicked="PickImageButton_Clicked" HorizontalOptions="Center"/>
 
-            <Button
-                x:Name="CounterBtn"
-                Text="Click me" 
-                SemanticProperties.Hint="Counts the number of times you click"
-                Clicked="OnCounterClicked"
-                HorizontalOptions="Fill" />
+            <!-- Картинка города (если выбрана) -->
+            <Image x:Name="CityImageDisplay" HeightRequest="120" WidthRequest="200" Aspect="AspectFill" HorizontalOptions="Center"/>
+
+            <!-- Индикатор загрузки и ошибки -->
+            <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" HorizontalOptions="Center"/>
+            <Label Text="{Binding ErrorMessage}" TextColor="Red" HorizontalOptions="Center"/>
+
+            <!-- Карточка текущей погоды -->
+            <Border Stroke="Gray" StrokeThickness="1" Padding="15" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                    <Label Text="{Binding SelectedLocation.Name}" FontSize="Large" FontAttributes="Bold" HorizontalOptions="Center"/>
+                    <Image Source="{Binding ConditionIcon}" HeightRequest="60" WidthRequest="60" HorizontalOptions="Center"/>
+                    <Label Text="{Binding CurrentTempDisplay}" FontSize="Header" FontAttributes="Bold" HorizontalOptions="Center"/>
+                    <Label Text="{Binding ConditionDisplay}" FontSize="Medium" HorizontalOptions="Center"/>
+                    <Label Text="{Binding FeelsLikeDisplay}" HorizontalOptions="Center"/>
+                    <Label Text="{Binding WindDisplay}" HorizontalOptions="Center"/>
+                    <Label Text="{Binding HumidityDisplay}" HorizontalOptions="Center"/>
+                    <Label Text="{Binding LastUpdatedDisplay}" FontSize="Micro" TextColor="Gray" HorizontalOptions="Center"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Refresh Forecast" Clicked="RefreshButton_Clicked" HorizontalOptions="Center"/>
+
+            <!-- Прогноз на несколько дней -->
+            <Label Text="7-Day Forecast" FontSize="Medium" FontAttributes="Bold"/>
+            <CollectionView ItemsSource="{Binding DailyForecasts}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="local:DailyForecastItem">
+                        <Grid Padding="8" ColumnDefinitions="*, Auto, Auto" ColumnSpacing="10">
+                            <Label Text="{Binding DateText}" VerticalOptions="Center"/>
+                            <Image Grid.Column="1" Source="{Binding WeatherImage}" HeightRequest="30" WidthRequest="30" VerticalOptions="Center"/>
+                            <VerticalStackLayout Grid.Column="2" VerticalOptions="Center">
+                                <Label Text="{Binding TempDisplay}" FontAttributes="Bold"/>
+                                <Label Text="{Binding RainDisplay}" FontSize="Micro" TextColor="Gray"/>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- Обязательная ссылка на Open-Meteo (Лицензия CC-BY 4.0) -->
+            <Label HorizontalOptions="Center" Margin="0,10,0,0">
+                <Label.FormattedText>
+                    <FormattedString>
+                        <Span Text="Weather data by "/>
+                        <Span Text="Open-Meteo.com" TextColor="Blue" TextDecorations="Underline"/>
+                    </FormattedString>
+                </Label.FormattedText>
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OpenOpenMeteo_Tapped"/>
+                </Label.GestureRecognizers>
+            </Label>
+
         </VerticalStackLayout>
     </ScrollView>
-
 </ContentPage>
